@@ -1,0 +1,401 @@
+<%- include('./partials/header') %>
+<%- include('./partials/navbar') %>
+
+<div class="container profile-container">
+  <h1>Your Profile</h1>
+  
+  <div class="profile-section">
+    <h2>Account Information</h2>
+    <p><strong>Name:</strong> <%= user.name %></p>
+    <p><strong>Email:</strong> <%= user.email %></p>
+  </div>
+
+  <div class="profile-section">
+    <h2>Update Email</h2>
+    <form id="update-email-form" action="/user/update-email" method="POST">
+      <div class="form-group">
+        <label for="email">New Email:</label>
+        <input type="email" id="email" name="email" required value="<%= user.email %>">
+      </div>
+      <button type="submit" class="btn">Update Email</button>
+      <% if (locals.emailMessage) { %>
+        <p class="message <%= locals.emailSuccess ? 'success' : 'error' %>"><%= emailMessage %></p>
+      <% } %>
+    </form>
+  </div>
+
+  <div class="profile-section">
+    <h2>Update Username</h2>
+    <form id="update-username-form">
+      <div class="form-group">
+        <label for="currentUsername">Current Username:</label>
+        <input type="text" id="currentUsername" value="<%= user.username %>" readonly>
+      </div>
+      <div class="form-group">
+        <label for="newUsername">New Username:</label>
+        <input type="text" id="newUsername" name="username" required>
+      </div>
+      <button type="submit" class="btn" id="username-submit-btn">Update Username</button>
+      <p id="usernameMessage" class="message"></p>
+    </form>
+  </div>
+
+  <div class="profile-section">
+    <h2>Order History</h2>
+    <div id="orders-container">
+      <p class="loading-text">Loading your orders...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('update-password-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newPassword = this.newPassword.value;
+      const confirmPassword = this.confirmPassword.value;
+      
+      if (newPassword !== confirmPassword) {
+        alert('New passwords do not match');
+        return false;
+      }
+
+      // Update password using fetch
+      updatePassword(this.currentPassword.value, newPassword);
+    });
+
+    document.getElementById('update-email-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newEmail = this.email.value;
+
+      // Update email using fetch
+      updateEmail(newEmail);
+    });
+
+    document.getElementById('update-username-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newUsername = document.getElementById('newUsername').value;
+
+      // Update username using fetch
+      updateUsername(newUsername);
+    });
+    
+    // Load User Orders
+    fetchOrders();
+    
+    async function fetchOrders() {
+      const ordersContainer = document.getElementById('orders-container');
+      
+      try {
+        // Use the modified API endpoint that filters by user email
+        const response = await fetch('/api/orders');
+        
+        if (!response.ok) {
+          if (response.status === 401) {
+            ordersContainer.innerHTML = `<p class="error">Please <a href="/login">login</a> to view your orders.</p>`;
+            return;
+          }
+          throw new Error('Failed to load orders. Status: ' + response.status);
+        }
+        
+        const data = await response.json();
+        
+        // Check if data is an array (expected format)
+        const orders = Array.isArray(data) ? data : [];
+        
+        if (orders.length === 0) {
+          ordersContainer.innerHTML = '<p class="no-orders">No orders found. <a href="/menu">Start shopping!</a></p>';
+        } else {
+          let html = '<div class="order-list">';
+          
+          orders.forEach(order => {
+            const date = new Date(order.date || order.createdAt).toLocaleDateString('en-US', {
+              year: 'numeric', month: 'short', day: 'numeric', 
+              hour: '2-digit', minute: '2-digit'
+            });
+            
+            const orderStatus = order.status || 'processing';
+            const statusClass = getStatusClass(orderStatus);
+            const total = order.amount ? order.amount.total : order.total;
+            
+            html += `
+              <div class="order-card">
+                <div class="order-header">
+                  <div>
+                    <span class="order-number">Order #${order.orderNumber || order._id.substring(0,8)}</span>
+                    <span class="order-date">${date}</span>
+                  </div>
+                  <span class="order-status ${statusClass}">${orderStatus}</span>
+                </div>
+                <div class="order-details">
+                  <div class="order-summary">
+                    <p><strong>Items:</strong> ${order.items ? order.items.length : 0}</p>
+                    <p><strong>Total:</strong> $${typeof total === 'number' ? total.toFixed(2) : 'N/A'}</p>
+                  </div>
+                  <a href="/orders/${order._id}" class="view-details-btn">View Details</a>
+                </div>
+              </div>`;
+          });
+          
+          html += '</div>';
+          ordersContainer.innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Error fetching orders:', error);
+        ordersContainer.innerHTML = `
+          <p class="error">Error loading orders: ${error.message}.</p>
+          <button class="btn" onclick="fetchOrders()">Try Again</button>
+        `;
+      }
+    }
+    
+    function getStatusClass(status) {
+      switch(status.toLowerCase()) {
+        case 'delivered': return 'status-delivered';
+        case 'shipped': return 'status-shipped';
+        case 'processing': return 'status-processing';
+        case 'cancelled': return 'status-cancelled';
+        default: return 'status-pending';
+      }
+    }
+
+    async function updateEmail(email) {
+      try {
+        const response = await fetch('/api/users/update-email', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email: email })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Update localStorage with new email
+          localStorage.setItem('userEmail', data.newEmail || email);
+          alert(data.message);
+          
+          // Optional: Update displayed email in UI immediately
+          const emailDisplay = document.querySelector('.profile-section p strong:contains("Email")').nextSibling;
+          if (emailDisplay) {
+            emailDisplay.textContent = `: ${email}`;
+          }
+          
+          // Reload the page after a delay to reflect changes
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        } else {
+          alert(data.message || 'Failed to update email');
+        }
+      } catch (error) {
+        console.error('Error updating email:', error);
+        alert('Failed to update email');
+      }
+    }
+
+    async function updateUsername(username) {
+      try {
+        const response = await fetch('/api/users/update-username', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username: username })
+        });
+
+        const data = await response.json();
+
+        const messageElement = document.getElementById('usernameMessage');
+        
+        if (response.ok) {
+          messageElement.className = 'message success';
+          messageElement.textContent = data.message || 'Username updated successfully';
+          
+          // Reload the page after short delay
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        } else {
+          messageElement.className = 'message error';
+          messageElement.textContent = data.message || 'Failed to update username';
+        }
+      } catch (error) {
+        console.error('Error updating username:', error);
+        document.getElementById('usernameMessage').className = 'message error';
+        document.getElementById('usernameMessage').textContent = 'Failed to update username';
+      }
+    }
+  });
+</script>
+
+<style>
+  .profile-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1rem;
+  }
+  
+  .profile-section {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+  }
+  
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+  }
+  
+  .btn {
+    background-color: #4a3e2f;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .message {
+    margin-top: 0.5rem;
+  }
+  
+  .success {
+    color: green;
+  }
+  
+  .error {
+    color: red;
+  }
+  
+  .orders-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .orders-table th, .orders-table td {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    text-align: left;
+  }
+  
+  /* Order history styling */
+  .order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .order-card {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 15px;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+  
+  .order-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .order-number {
+    font-weight: bold;
+    margin-right: 10px;
+  }
+  
+  .order-date {
+    color: #666;
+    font-size: 0.9em;
+  }
+  
+  .order-status {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 500;
+  }
+  
+  .status-delivered {
+    background-color: #e7f5ea;
+    color: #2e7d32;
+  }
+  
+  .status-shipped {
+    background-color: #e3f2fd;
+    color: #1565c0;
+  }
+  
+  .status-processing {
+    background-color: #fff8e1;
+    color: #f57f17;
+  }
+  
+  .status-pending {
+    background-color: #f5f5f5;
+    color: #616161;
+  }
+  
+  .status-cancelled {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+  
+  .order-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .view-details-btn {
+    background-color: #4a3e2f;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.9em;
+  }
+  
+  .view-details-btn:hover {
+    background-color: #635749;
+  }
+  
+  .no-orders {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+  }
+  
+  .error {
+    color: #c62828;
+    padding: 10px;
+    background-color: #ffebee;
+    border-radius: 4px;
+  }
+  
+  .loading-text {
+    text-align: center;
+    color: #666;
+    padding: 20px;
+  }
+</style>
+
+<%- include('./partials/footer') %>

@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <title>Shopping Cart</title>
+    <style>
+      /*
+I wanted to go with a mobile first approach, but it actually lead to more verbose CSS in this case, so I've gone web first. Can't always force things...
+
+Side note: I know that this style of nesting in SASS doesn't result in the most performance efficient CSS code... but on the OCD/organizational side, I like it. So for CodePen purposes, CSS selector performance be damned.
+*/
+/* Global settings */
+/* Global "table" column settings */
+
+/* Adjust widths to accommodate the new "Size" column */
+.product-image {
+    float: left;
+    width: 15%;
+}
+
+.product-details {
+    float: left;
+    width: 30%;
+}
+
+.product-size { /* New Size Column */
+    float: left;
+    width: 10%;
+}
+
+.product-price {
+    float: left;
+    width: 10%;
+}
+
+.product-quantity {
+    float: left;
+    width: 10%;
+}
+
+.product-removal {
+    float: left;
+    width: 9%;
+}
+
+.product-line-price {
+    float: left;
+    width: 12%;
+    text-align: right;
+}
+
+.product-size select {
+    width: 100%;
+    padding: 5px;
+    font-size: 12px;
+}
+
+.product .product-size select {
+    width: auto;
+    padding: 4px;
+    font-family: "HelveticaNeue-Medium", "Helvetica Neue Medium";
+}
+
+.product .product-size select:hover {
+    background-color: #eee;
+}
+
+/* Adjust media queries */
+@media screen and (max-width: 650px) {
+  .product-size {
+    width: auto;
+    margin-bottom: 10px;
+  }
+}
+
+
+/* .product-image {
+    float: left;
+    width: 20%;
+  }
+  
+  .product-details {
+    float: left;
+    width: 37%;
+  }
+  
+  .product-price {
+    float: left;
+    width: 12%;
+  }
+  
+  .product-quantity {
+    float: left;
+    width: 10%;
+  }
+  
+  .product-removal {
+    float: left;
+    width: 9%;
+  }
+  
+  .product-line-price {
+    float: left;
+    width: 12%;
+    text-align: right;
+  } */
+  
+  /* This is used as the traditional .clearfix class */
+  .group:before, .shopping-cart:before, .column-labels:before, .product:before, .totals-item:before,
+  .group:after,
+  .shopping-cart:after,
+  .column-labels:after,
+  .product:after,
+  .totals-item:after {
+    content: '';
+    display: table;
+  }
+  
+  .group:after, .shopping-cart:after, .column-labels:after, .product:after, .totals-item:after {
+    clear: both;
+  }
+  
+  .group, .shopping-cart, .column-labels, .product, .totals-item {
+    zoom: 1;
+  }
+  
+  /* Apply clearfix in a few places */
+  /* Apply dollar signs */
+  .product .product-price:before, .product .product-line-price:before, .totals-value:before {
+    content: 'Rs.';
+  }
+  
+  /* Body/Header stuff */
+  body {
+    padding: 0px 30px 30px 20px;
+    font-family: "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 100;
+  }
+  
+  h1 {
+    font-weight: 100;
+  }
+  
+  label {
+    color: #aaa;
+  }
+  
+  .shopping-cart {
+    margin-top: -45px;
+  }
+  
+  /* Column headers */
+  .column-labels label {
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+  }
+  .column-labels .product-image, .column-labels .product-details, .column-labels .product-removal {
+    text-indent: -9999px;
+  }
+  
+  /* Product entries */
+  .product {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+  }
+  .product .product-image {
+    text-align: center;
+  }
+  .product .product-image img {
+    width: 100px;
+  }
+  .product .product-details .product-title {
+    margin-right: 20px;
+    font-family: "HelveticaNeue-Medium", "Helvetica Neue Medium";
+  }
+  .product .product-details .product-description {
+    margin: 5px 20px 5px 0;
+    line-height: 1.4em;
+  }
+  .product .product-quantity input {
+    width: 40px;
+  }
+  .product .remove-product {
+    border: 0;
+    padding: 4px 8px;
+    background-color: rgb(88, 88, 88);
+    color: #fff;
+    font-family: "HelveticaNeue-Medium", "Helvetica Neue Medium";
+    font-size: 12px;
+    border-radius: 3px;
+  }
+  .product .remove-product:hover {
+    background-color: rgb(66, 66, 66);
+  }
+  
+  /* Totals section */
+  .totals .totals-item {
+    float: right;
+    clear: both;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  .totals .totals-item label {
+    float: left;
+    clear: both;
+    width: 79%;
+    text-align: right;
+  }
+  .totals .totals-item .totals-value {
+    float: right;
+    width: 21%;
+    text-align: right;
+  }
+  /* .totals .totals-item-total {
+    font-family: "HelveticaNeue-Medium", "Helvetica Neue Medium";
+  } */
+  
+  .checkout {
+    float: right;
+    border: 0;
+    margin-top: 20px;
+    padding: 6px 25px;
+    background-color: rgb(0, 0, 0);
+    color: #fff;
+    font-size: 25px;
+    border-radius: 3px;
+  }
+  
+  .checkout:hover {
+    background-color: rgb(89, 89, 89);
+  }
+  
+  /* Make adjustments for tablet */
+  @media screen and (max-width: 650px) {
+    .shopping-cart {
+      margin: 0;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+  
+    .column-labels {
+      display: none;
+    }
+  
+    .product-image {
+      float: right;
+      width: auto;
+    }
+    .product-image img {
+      margin: 0 0 10px 10px;
+    }
+  
+    .product-details {
+      float: none;
+      margin-bottom: 10px;
+      width: auto;
+    }
+  
+    .product-price {
+      clear: both;
+      width: 70px;
+    }
+  
+    .product-quantity {
+      width: 100px;
+    }
+    .product-quantity input {
+      margin-left: 20px;
+    }
+  
+    .product-quantity:before {
+      content: 'x';
+    }
+  
+    .product-removal {
+      width: auto;
+    }
+  
+    .product-line-price {
+      float: right;
+      width: 70px;
+    }
+  }
+  /* Make more adjustments for phone */
+  @media screen and (max-width: 350px) {
+    .product-removal {
+      float: right;
+    }
+  
+    .product-line-price {
+      float: right;
+      clear: left;
+      width: auto;
+      margin-top: 10px;
+    }
+  
+    .product .product-line-price:before {
+      content: 'Item Total: Rs.';
+    }
+  
+    .totals .totals-item label {
+      width: 60%;
+    }
+    .totals .totals-item .totals-value {
+      width: 40%;
+    }
+  }
+  
+  /* Modal styles */
+.modal {
+    display: none; 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center; 
+    align-items: center; 
+    z-index: 1000;
+  }
+  
+  .modal-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    width: 300px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 20px 0;
+    text-align: left;
+  }
+  
+  .payment-option {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .payment-option img {
+    width: 30px;
+    margin-right: 10px;
+  }
+  
+  .payment-option input {
+    margin-right: 10px;
+  }
+
+  #continue-button {
+    background-color: #4a3e2f;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  
+  #continue-button:hover {
+    background-color: #736049;
+  }
+  
+  #continue-button[disabled] {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+
+/* Loader styles */
+.loader1 {
+    background-color: black;
+    border: 8px solid #f3f3f3; /* Light grey background */
+    border-top: 8px solid #3498db; /* Blue colored top border for spinner effect */
+    border-radius: 50%;  /* Make it circular */
+    width: 60px;  /* Adjust size */
+    height: 60px;
+    animation: 1s spin linear infinite;  /* Continuous spinning animation */
+    margin: 20px auto;  /* Center the loader inside the modal */
+  }
+  
+  /* Keyframe animation for spin effect */
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .payment-options {
+    margin-top: 20px;
+}
+
+
+
+/* Responsive Adjustments */
+@media (max-width: 1200px) {
+.header-content {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.user-options {
+    margin-top: 15px;
+}
+}
+
+@media (max-width: 992px) {
+.header-content {
+    padding: 0 10px;
+}
+
+.navli {
+    flex-direction: column;
+}
+
+.navli .nav-item {
+    margin-bottom: 10px;
+}
+
+.product-container {
+    flex-direction: column;
+}
+}
+
+@media (max-width: 768px) {
+.product-images img#productImg {
+    padding: 20px 0;
+}
+
+.product-details .p1 {
+    font-size: 22px;
+}
+
+.product-details .p2 {
+    font-size: 15px;
+}
+}
+
+@media (max-width: 576px) {
+.topdiv {
+    font-size: 0.6em;
+}
+
+.header-content {
+    padding: 0 5px;
+}
+
+.logo h1 {
+    font-size: 1.8em;
+}
+
+.user-options .wishlist,
+.user-options .shop {
+    font-size: 20px;
+}
+
+.product-images img#productImg {
+    padding: 10px 0;
+}
+}
+
+     </style>
+</head>
+<body>
+
+ <br> <br>
+
+<h1>Shopping Cart</h1>
+
+<% if (locals.cartEmpty || !locals.cartItems || (locals.cartItems && locals.cartItems.length === 0)) { %>
+  <div id="empty-cart-message" style="text-align: center; margin: 40px 0;">
+    <p>Your cart is empty. <a href="/menu">Continue shopping</a></p>
+  </div>
+  <div id="cart-content" style="display: none;">
+    <!-- This will be shown by JavaScript if there are items in localStorage -->
+  </div>
+<% } else { %>
+  <div id="cart-content">
+    <div class="shopping-cart">
+      <div class="column-labels">
+        <label class="product-image">Image</label>
+        <label class="product-details">Product</label>
+        <label class="product-size">Size</label> <!-- New Size Label -->
+        <label class="product-price">Price</label>
+        <label class="product-quantity">Quantity</label>
+        <label class="product-removal">Remove</label>
+        <label class="product-line-price">Total</label>
+      </div>
+
+      <% if (locals.cartItems && cartItems.length > 0) { %>
+        <% cartItems.forEach(item => { %>
+          <div class="product" data-price="<%= item.price %>">
+            <div class="product-image">
+              <img src="<%= item.image %>">
+            </div>
+            <div class="product-details">
+              <div class="product-title"><%= item.name %></div>
+              <p class="product-description"><%= item.description %></p>
+            </div>
+            <div class="product-size">
+              <select>
+                <option value="Small" <%= item.size === 'Small' ? 'selected' : '' %>>Small</option>
+                <option value="Medium" <%= item.size === 'Medium' ? 'selected' : '' %>>Medium</option>
+                <option value="Large" <%= item.size === 'Large' ? 'selected' : '' %>>Large</option>
+              </select>
+            </div>
+            <div class="product-price"><%= item.price %></div>
+            <div class="product-quantity">
+              <input type="number" value="<%= item.quantity %>" min="1">
+            </div>
+            <div class="product-removal">
+              <button class="remove-product">Remove</button>
+            </div>
+            <div class="product-line-price"><%= item.price * item.quantity %></div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <!-- Default items for display when no cart data from server -->
+        <div class="product" data-price="12795">
+          <div class="product-image">
+            <img src="/img/vienna.jpg">
+          </div>
+          <div class="product-details">
+            <div class="product-title">Vienna Coffee</div>
+            <p class="product-description">The Air Max 90 LV8 takes your favourite silhouette to the next level with stacked Nike Air units.</p>
+          </div>
+          <div class="product-size">
+            <select>
+              <option value="Small">Small</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Large">Large</option>
+            </select>
+          </div>
+          <div class="product-price">400</div>
+          <div class="product-quantity">
+            <input type="number" value="2" min="1">
+          </div>
+          <div class="product-removal">
+            <button class="remove-product">Remove</button>
+          </div>
+          <div class="product-line-price">800</div>
+        </div>
+
+        <div class="product" data-price="71817">
+          <div class="product-image">
+            <img src="img/vanillacupcake.jpg">
+          </div>
+          <div class="product-details">
+            <div class="product-title">Vanilla Cupcakes</div>
+            <p class="product-description">The Vanilla elevates the classic pump with a contemporary drop heel and square-cut vamp.</p>
+          </div>
+          <div class="product-size">
+            <select>
+              <option value="Small">Small</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Large">Large</option>
+            </select>
+          </div>
+          <div class="product-price">350</div>
+          <div class="product-quantity">
+            <input type="number" value="1" min="1">
+          </div>
+          <div class="product-removal">
+            <button class="remove-product">Remove</button>
+          </div>
+          <div class="product-line-price">350</div>
+        </div>
+      <% } %>
+
+      <div class="totals">
+        <div class="totals-item">
+          <label>Subtotal</label>
+          <div class="totals-value" id="cart-subtotal">
+            <%= locals.totals ? totals.subtotal : "1150" %>
+          </div>
+        </div>
+        <div class="totals-item">
+          <label>Tax (5%)</label>
+          <div class="totals-value" id="cart-tax">
+            <%= locals.totals ? totals.tax : "57.50" %>
+          </div>
+        </div>
+        <div class="totals-item">
+          <label>Shipping</label>
+          <div class="totals-value" id="cart-shipping">
+            <%= locals.totals ? totals.shipping : "0.00" %>
+          </div>
+        </div>
+        <div class="totals-item totals-item-total">
+          <label>Grand Total</label>
+          <div class="totals-value" id="cart-total">
+            <%= locals.totals ? totals.total : "1207.50" %>
+          </div>
+        </div>
+      </div>
+          
+      <button class="checkout">Checkout</button>
+
+    </div>
+  </div>
+<% } %>
+
+<br> <br> <br> <br>
+
+<!-- Payment Modal -->
+<div id="payment-modal" class="modal">
+  <div class="modal-content">
+    <h3>Select Payment Method</h3>
+    <div id="loader" class="loader1" style="display: none;"></div>
+    <div class="payment-options">
+      <label class="payment-option">
+        <input type="radio" name="payment" value="credit-card"> Credit Card
+      </label>
+      <label class="payment-option">
+        <input type="radio" name="payment" value="paypal"> PayPal
+      </label>
+      <label class="payment-option">
+        <input type="radio" name="payment" value="cash"> Cash on Delivery
+      </label>
+    </div>
+    <button id="continue-button" disabled>Continue</button>
+    <p id="cancel-payment" style="margin-top: 10px; cursor: pointer; color: #666;">Cancel</p>
+  </div>
+</div>
+
+<!-- Order Success Modal -->
+<div id="order-success-modal" class="modal">
+  <div class="modal-content">
+    <h3>Order Placed Successfully!</h3>
+    <p>Your order has been received and is being processed.</p>
+    <p>Order #<span id="order-number"></span></p>
+    <button id="continue-shopping" style="margin-top: 15px; background-color: #4a3e2f; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- Add jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Your custom script -->
+<script>
+  $(document).ready(function() {
+    // Check if there are items in localStorage
+    const cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+    if (cartItems.length > 0) {
+      // Show the cart content and hide the empty message if we have items in localStorage
+      $('#empty-cart-message').hide();
+      $('#cart-content').show();
+      
+      // If the server didn't provide cart items but we have them in localStorage
+      if (!$('.product').length) {
+        // Create the cart structure if it doesn't exist
+        if ($('.shopping-cart').length === 0) {
+          const cartStructure = `
+            <div class="shopping-cart">
+              <div class="column-labels">
+                <label class="product-image">Image</label>
+                <label class="product-details">Product</label>
+                <label class="product-size">Size</label>
+                <label class="product-price">Price</label>
+                <label class="product-quantity">Quantity</label>
+                <label class="product-removal">Remove</label>
+                <label class="product-line-price">Total</label>
+              </div>
+              <!-- Products will be inserted here -->
+              <div class="totals">
+                <div class="totals-item">
+                  <label>Subtotal</label>
+                  <div class="totals-value" id="cart-subtotal">0.00</div>
+                </div>
+                <div class="totals-item">
+                  <label>Tax (5%)</label>
+                  <div class="totals-value" id="cart-tax">0.00</div>
+                </div>
+                <div class="totals-item">
+                  <label>Shipping</label>
+                  <div class="totals-value" id="cart-shipping">0.00</div>
+                </div>
+                <div class="totals-item totals-item-total">
+                  <label>Grand Total</label>
+                  <div class="totals-value" id="cart-total">0.00</div>
+                </div>
+              </div>
+              <button class="checkout">Checkout</button>
+            </div>
+          `;
+          $('#cart-content').html(cartStructure);
+        }
+        
+        // Load items from localStorage
+        loadCartFromStorage();
+      }
+    }
+    
+    updateCartCount();
+    
+    // Rest of your initialization code
+    initializeCartEvents();
+  });
+  
+  // Function to initialize cart events
+  function initializeCartEvents() {
+    $('.product-quantity input').change(function() {
+      updateQuantity(this);
+      saveCartToStorage();
+    });
+    
+    $('.product-removal button').click(function() {
+      removeItem(this);
+      saveCartToStorage();
+    });
+    
+    // Initialize modal events
+    initializeModalEvents();
+  }
+  
+  // Function to initialize modal events
+  function initializeModalEvents() {
+    var modal = document.getElementById('payment-modal');
+    var successModal = document.getElementById('order-success-modal');
+    var checkoutButton = document.querySelector('.checkout');
+    var continueButton = document.getElementById('continue-button');
+    var paymentOptions = document.querySelectorAll('input[name="payment"]');
+    var loader = document.getElementById('loader');
+    var cancelPayment = document.getElementById('cancel-payment');
+    var continueShopping = document.getElementById('continue-shopping');
+    
+    if (checkoutButton) {
+      checkoutButton.addEventListener('click', function() {
+        loader.style.display = 'block';
+        setTimeout(() => {
+          loader.style.display = 'none';
+          modal.style.display = 'flex';
+        }, 1000);
+      });
+    }
+    
+    if (cancelPayment) {
+      cancelPayment.addEventListener('click', function() {
+        modal.style.display = 'none';
+      });
+    }
+    
+    if (continueButton) {
+      continueButton.addEventListener('click', async function() {
+          if (!continueButton.disabled) {
+              modal.style.display = 'none';
+              loader.style.display = 'block';
+              document.body.appendChild(loader);
+              
+              var selectedPayment = document.querySelector('input[name="payment"]:checked').value;
+              
+              try {
+                  // Get cart items and totals
+                  const cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+                  const subtotal = parseFloat($('#cart-subtotal').text().replace(/,/g, ''));
+                  const tax = parseFloat($('#cart-tax').text().replace(/,/g, ''));
+                  const shipping = parseFloat($('#cart-shipping').text().replace(/,/g, ''));
+                  const total = parseFloat($('#cart-total').text().replace(/,/g, ''));
+                  
+                  // Create order
+                  const orderData = {
+                      items: cartItems,
+                      payment: selectedPayment,
+                      email: localStorage.getItem('userEmail') || '<%= user && user.email ? user.email : "" %>', // Get email from localStorage or server-side user object
+                      amount: {
+                          subtotal,
+                          tax,
+                          shipping,
+                          total
+                      }
+                  };
+                  
+                  // Send order to server
+                  const response = await fetch('/api/orders', {
+                      method: 'POST',
+                      headers: {
+                          'Content-Type': 'application/json',
+                      },
+                      body: JSON.stringify(orderData)
+                  });
+                  
+                  if (response.ok) {
+                      const result = await response.json();
+                      // Display order number
+                      document.getElementById('order-number').textContent = result.orderNumber || 'XX-XXX-XXX';
+                      
+                      // Clear cart after successful order
+                      localStorage.removeItem('cartItems');
+                      updateCartCount();
+                      
+                      // Show success modal
+                      loader.style.display = 'none';
+                      successModal.style.display = 'flex';
+                  } else {
+                      const errorData = await response.json();
+                      throw new Error(errorData.error || 'Failed to create order');
+                  }
+              } catch (error) {
+                  console.error("Order creation failed: ", error);
+                  alert('Order creation failed: ' + error.message);
+                  loader.style.display = 'none';
+              }
+          }
+      });
+    }
+    
+    if (continueShopping) {
+      continueShopping.addEventListener('click', function() {
+        successModal.style.display = 'none';
+        window.location.href = '/menu';
+      });
+    }
+    
+    if (paymentOptions.length) {
+      paymentOptions.forEach(function(option) {
+        option.addEventListener('change', function() {
+          continueButton.disabled = false;
+        });
+      });
+    }
+  }
+
+  // Function to load cart from localStorage
+  function loadCartFromStorage() {
+    const cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+    
+    // Clear existing products (except template)
+    $('.product').not('.product-template').remove();
+    
+    // Add items from localStorage
+    cartItems.forEach(item => {
+      addItemToCart(item, false);
+    });
+    
+    recalculateCart();
+  }
+
+  /* Set rates + misc */
+  var taxRate = 0.05; // Tax rate
+  var shippingRate = 0.00; // Shipping rate
+  var fadeTime = 300; // Fade time for animations
+
+  /* Assign actions */
+  $('.product-quantity input').change(function() {
+    updateQuantity(this); // Update quantity when changed
+    saveCartToStorage(); // Save changes to localStorage
+  });
+
+  $('.product-removal button').click(function() {
+    removeItem(this); // Remove item from cart
+    saveCartToStorage(); // Save changes to localStorage
+  });
+
+  // Function to save cart to localStorage
+  function saveCartToStorage() {
+    const cartItems = [];
+    $('.product').each(function() {
+      const $this = $(this);
+      const item = {
+        name: $this.find('.product-title').text(),
+        price: parseFloat($this.data('price')),
+        image: $this.find('.product-image img').attr('src'),
+        description: $this.find('.product-description').text(),
+        quantity: parseInt($this.find('.product-quantity input').val()),
+        size: $this.find('.product-size select').val()
+      };
+      cartItems.push(item);
+    });
+    
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+    updateCartCount();
+  }
+
+  // Function to update cart count in navbar
+  function updateCartCount() {
+    const cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+    const count = cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+    
+    // Update the count in the navbar if the element exists
+    if ($('.content-shopping-cart .number').length) {
+      $('.content-shopping-cart .number').text(`(${count})`);
+    }
+    
+    // Dispatch an event for other pages
+    const event = new CustomEvent('cartUpdated', { detail: { count: count } });
+    document.dispatchEvent(event);
+  }
+
+  // Function to add a new item to the cart
+  function addItemToCart(item, shouldSave = true) {
+    // Create new product row
+    const newItem = `
+      <div class="product" data-price="${item.price}">
+        <div class="product-image">
+          <img src="${item.image}">
+        </div>
+        <div class="product-details">
+          <div class="product-title">${item.name}</div>
+          <p class="product-description">${item.description || ''}</p>
+        </div>
+        <div class="product-size">
+          <select>
+            <option value="Small" ${item.size === 'Small' ? 'selected' : ''}>Small</option>
+            <option value="Medium" ${item.size === 'Medium' ? 'selected' : ''}>Medium</option>
+            <option value="Large" ${item.size === 'Large' ? 'selected' : ''}>Large</option>
+          </select>
+        </div>
+        <div class="product-price">${item.price}</div>
+        <div class="product-quantity">
+          <input type="number" value="${item.quantity || 1}" min="1">
+        </div>
+        <div class="product-removal">
+          <button class="remove-product">Remove</button>
+        </div>
+        <div class="product-line-price">${(item.price * (item.quantity || 1)).toFixed(2)}</div>
+      </div>
+    `;
+    
+    // Append to cart
+    $('.column-labels').after(newItem);
+    
+    // Attach event handlers to the new item
+    const $newProduct = $('.product').first();
+    $newProduct.find('.product-quantity input').change(function() {
+      updateQuantity(this);
+      saveCartToStorage();
+    });
+    
+    $newProduct.find('.product-removal button').click(function() {
+      removeItem(this);
+      saveCartToStorage();
+    });
+    
+    // Save to localStorage if needed
+    if (shouldSave) {
+      saveCartToStorage();
+    }
+    
+    // Update totals
+    recalculateCart();
+  }
+
+  // Global function for adding to cart from any page
+  window.addToCart = function(name, price, image, size = 'Medium') {
+    // Check if item already exists in cart
+    let cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+    const existingItemIndex = cartItems.findIndex(item => item.name === name && item.size === size);
+    
+    if (existingItemIndex >= 0) {
+      // Increment quantity
+      cartItems[existingItemIndex].quantity = (cartItems[existingItemIndex].quantity || 1) + 1;
+    } else {
+      // Add new item
+      cartItems.push({
+        name,
+        price,
+        image,
+        quantity: 1,
+        size
+      });
+    }
+    
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+    
+    // Show feedback to user
+    alert(`Added ${name} to cart!`);
+    
+    // Update cart count
+    updateCartCount();
+  };
+
+  /* Recalculate cart */
+  function recalculateCart() {
+    var subtotal = 0;
+
+    /* Sum up row totals */
+    $('.product').each(function() {
+      // Get the line price as a float number without any currency symbols
+      var linePrice = parseFloat($(this).find('.product-line-price').text().replace(/,/g, '').trim());
+      subtotal += linePrice; // Add to subtotal
+    });
+
+    /* Calculate totals */
+    var tax = subtotal * taxRate; // Calculate tax
+    var shipping = (subtotal > 0 ? shippingRate : 0); // Determine shipping cost
+    var total = subtotal + tax + shipping; // Calculate total
+
+    /* Update totals display */
+    $('.totals-value').fadeOut(fadeTime, function() {
+      // Display values with the "₹" symbol, formatted for Indian currency
+      $('#cart-subtotal').html(subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 }));
+      $('#cart-tax').html(tax.toLocaleString("en-IN", { minimumFractionDigits: 2 }));
+      $('#cart-shipping').html(shipping.toLocaleString("en-IN", { minimumFractionDigits: 2 }));
+      $('#cart-total').html(total.toLocaleString("en-IN", { minimumFractionDigits: 2 }));
+
+      // Show or hide checkout button based on total
+      if (total === 0) {
+        $('.checkout').fadeOut(fadeTime);
+      } else {
+        $('.checkout').fadeIn(fadeTime);
+      }
+      $('.totals-value').fadeIn(fadeTime); // Show updated totals
+    });
+  }
+
+  /* Update quantity */
+  function updateQuantity(quantityInput) {
+    var productRow = $(quantityInput).closest('.product'); // Get the product row
+    var price = parseFloat(productRow.data('price')); // Fetch price from data attribute
+    var quantity = parseFloat($(quantityInput).val()); // Get quantity value
+    var linePrice = price * quantity; // Calculate line price
+
+    /* Update line price display and recalculate cart totals */
+    productRow.find('.product-line-price').each(function() {
+      $(this).fadeOut(fadeTime, function() {
+        $(this).text(linePrice.toLocaleString("en-IN", { minimumFractionDigits: 2 })); // Display formatted line price
+        recalculateCart(); // Recalculate cart totals
+        $(this).fadeIn(fadeTime); // Show updated line price
+      });
+    });
+  }
+
+  /* Remove item from cart */
+  function removeItem(removeButton) {
+    var productRow = $(removeButton).closest('.product'); // Get the product row
+    productRow.slideUp(fadeTime, function() {
+      productRow.remove(); // Remove product from the DOM
+      recalculateCart(); // Recalculate totals
+    });
+  }
+
+  // Get modal and button elements
+  var modal = document.getElementById('payment-modal');
+  var checkoutButton = document.querySelector('.checkout');
+  var continueButton = document.getElementById('continue-button');
+  var paymentOptions = document.querySelectorAll('input[name="payment"]');
+  var loader = document.getElementById('loader');  // Get the loader element
+
+  // Show modal when checkout button is clicked
+  checkoutButton.addEventListener('click', async function() {
+      loader.style.display = 'block';  // Show the loader while fetching payment methods
+
+      // Asynchronously fetch available payment methods
+      await fetchPaymentMethods();
+
+      loader.style.display = 'none';  // Hide the loader after fetching
+      modal.style.display = 'flex';  // Show the modal
+  });
+
+  // Continue button click event
+  continueButton.addEventListener('click', async function() {
+      if (!continueButton.disabled) {
+          loader.style.display = 'block'; // Show the loader during payment processing
+          modal.style.display = 'none'; // Hide the modal
+          
+          // Fetch and process the selected payment asynchronously
+          var selectedPayment = document.querySelector('input[name="payment"]:checked').value;
+          
+          try {
+              await processPayment(selectedPayment);  // Async payment processing
+              loader.style.display = 'none';  // Hide loader after processing
+              // Redirect after successful payment processing
+              window.location.href = 'thanks.html';  // Thank you/confirmation page
+          } catch (error) {
+              loader.style.display = 'none';  // Hide loader in case of error
+              console.error("Payment failed: ", error);
+              alert('Payment failed, please try again.');
+          }
+      }
+  });
+
+  // Enable continue button only after a payment option is selected
+  paymentOptions.forEach(function(option) {
+      option.addEventListener('change', function() {
+          continueButton.disabled = false;  // Enable continue button
+      });
+  });
+
+  // Function to simulate asynchronous fetching of payment methods (e.g., from an API)
+  async function fetchPaymentMethods() {
+      return new Promise((resolve) => {
+          setTimeout(() => {
+              console.log('Fetched payment methods'); 
+              resolve();
+          }, 1000); // Simulate 1 second API fetch time
+      });
+  }
+
+  // Function to simulate asynchronous payment processing
+  async function processPayment(paymentMethod) {
+      return new Promise((resolve, reject) => {
+          setTimeout(() => {
+              if (paymentMethod) {
+                  console.log(`Payment processed via ${paymentMethod}`);
+                  resolve();  // Resolve the promise to simulate successful payment
+              } else {
+                  reject('No payment method selected');  // Reject in case of failure
+              }
+          }, 2000); // Simulate 2 second payment processing time
+      });
+  }
+</script>
+
+<!-- Add script for cart functionality in other pages -->
+<script>
+  // Make the addToCart function available globally
+  if (typeof window.addToCart !== 'function') {
+    window.addToCart = function(name, price, image, size = 'Medium') {
+      // Check if item already exists in cart
+      let cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+      const existingItemIndex = cartItems.findIndex(item => item.name === name && item.size === size);
+      
+      if (existingItemIndex >= 0) {
+        // Increment quantity
+        cartItems[existingItemIndex].quantity = (cartItems[existingItemIndex].quantity || 1) + 1;
+      } else {
+        // Add new item
+        cartItems.push({
+          name,
+          price,
+          image,
+          quantity: 1,
+          size
+        });
+      }
+      
+      localStorage.setItem('cartItems', JSON.stringify(cartItems));
+      
+      // Show feedback to user
+      alert(`Added ${name} to cart!`);
+      
+      // Update cart count
+      const count = cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+      if (document.querySelector('.content-shopping-cart .number')) {
+        document.querySelector('.content-shopping-cart .number').textContent = `(${count})`;
+      }
+    };
+  }
+
+  // Initialize cart count on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    const cartItems = JSON.parse(localStorage.getItem('cartItems') || '[]');
+    const count = cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+    
+    // Update the count in the navbar if the element exists
+    if (document.querySelector('.content-shopping-cart .number')) {
+      document.querySelector('.content-shopping-cart .number').textContent = `(${count})`;
+    }
+  });
+</script>
+
+</body>
+</html>

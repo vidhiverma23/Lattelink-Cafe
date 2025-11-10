@@ -1,0 +1,21 @@
+<div class="navbar-right">
+  <% if (user) { %>
+    <!-- User is logged in -->
+    <div class="dropdown">
+      <button class="dropbtn"><%= user.name %> <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-content">
+        <a href="/profile">Profile</a>
+        <a href="/orders">My Orders</a>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+  <% } else { %>
+    <!-- User is not logged in -->
+    <a href="/login" class="auth-btn login-btn">Login</a>
+    <a href="/register" class="auth-btn register-btn">Register</a>
+  <% } %>
+  
+  <a href="/cart" class="cart-button">
+    Cart (<span id="cart-count">0</span>)
+  </a>
+</div>

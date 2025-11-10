@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #f8f1e7;
+        }
+        .sidebar {
+            width: 250px;
+            background: #5c4033;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sidebar h2 {
+            margin-bottom: 20px;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            text-align: center;
+            background: #7b5e57;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .sidebar a:hover {
+            background: #a1887f;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+        .header {
+            background: #d7ccc8;
+            padding: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .order-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .order-items {
+            margin-bottom: 20px;
+        }
+        .order-item {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .item-image {
+            width: 80px;
+            height: 80px;
+            margin-right: 15px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .item-details {
+            flex: 1;
+        }
+        .order-summary {
+            background-color: #f9f5f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .total-row {
+            font-weight: bold;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .btn {
+            background: #5c4033;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background: #7b5e57;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Cafe Dashboard</h2>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/menu">Menu</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">Order #<%= order.orderNumber %></div>
+        
+        <div class="order-container">
+            <div class="order-header">
+                <div>
+                    <p><strong>Order Date:</strong> <%= new Date(order.date).toLocaleDateString() %></p>
+                    <p><strong>Status:</strong> 
+                        <span style="
+                            padding: 3px 10px;
+                            border-radius: 20px;
+                            font-size: 12px;
+                            background-color: <%= 
+                                order.status === 'pending' ? '#ffeeba' : 
+                                order.status === 'processing' ? '#b8daff' : 
+                                order.status === 'shipped' ? '#c3e6cb' : 
+                                order.status === 'delivered' ? '#d4edda' : '#f5c6cb' 
+                            %>;
+                            color: <%= 
+                                order.status === 'pending' ? '#856404' : 
+                                order.status === 'processing' ? '#004085' : 
+                                order.status === 'shipped' ? '#155724' : 
+                                order.status === 'delivered' ? '#155724' : '#721c24' 
+                            %>;
+                        ">
+                        <%= order.status.charAt(0).toUpperCase() + order.status.slice(1) %>
+                        </span>
+                    </p>
+                    <p><strong>Payment Method:</strong> <%= order.payment.method %></p>
+                    <p><strong>Payment Status:</strong> <%= order.payment.status %></p>
+                </div>
+                <div>
+                    <% if (order.deliveryAddress) { %>
+                        <p><strong>Delivery Address:</strong></p>
+                        <p><%= order.deliveryAddress %></p>
+                    <% } %>
+                    <% if (order.contactNumber) { %>
+                        <p><strong>Contact:</strong> <%= order.contactNumber %></p>
+                    <% } %>
+                </div>
+            </div>
+            
+            <h3>Order Items</h3>
+            <div class="order-items">
+                <% order.items.forEach(item => { %>
+                    <div class="order-item">
+                        <% if (item.image) { %>
+                            <img src="<%= item.image %>" alt="<%= item.name %>" class="item-image">
+                        <% } else { %>
+                            <div class="item-image" style="background-color: #eee; display: flex; align-items: center; justify-content: center;">
+                                No Image
+                            </div>
+                        <% } %>
+                        <div class="item-details">
+                            <h4><%= item.name %></h4>
+                            <% if (item.size) { %>
+                                <p>Size: <%= item.size %></p>
+                            <% } %>
+                            <% if (item.description) { %>
+                                <p><%= item.description %></p>
+                            <% } %>
+                            <p>Price: $<%= item.price.toFixed(2) %> × <%= item.quantity %></p>
+                            <p><strong>Subtotal: $<%= (item.price * item.quantity).toFixed(2) %></strong></p>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+            
+            <div class="order-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>$<%= order.amount.subtotal.toFixed(2) %></span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax:</span>
+                    <span>$<%= order.amount.tax.toFixed(2) %></span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span>$<%= order.amount.shipping.toFixed(2) %></span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Total:</span>
+                    <span>$<%= order.amount.total.toFixed(2) %></span>
+                </div>
+            </div>
+            
+            <a href="/dashboard" class="btn">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

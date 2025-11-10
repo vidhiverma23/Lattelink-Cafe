@@ -1,0 +1,102 @@
+/* Fix for navbar login button */
+.navbar .login-btn {
+    display: inline-block;
+    background-color: #4a3e2f;
+    color: white !important;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-left: 10px;
+    font-weight: 500;
+}
+
+.navbar .login-btn:hover {
+    background-color: #5d4f3e;
+    color: #ffffff !important;
+}
+
+/* Auth buttons styling */
+.auth-btn {
+    display: inline-block;
+    background-color: #4a3e2f;
+    color: white !important;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-left: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: background-color 0.3s ease;
+}
+
+.auth-btn:hover {
+    background-color: #5d4f3e;
+    color: #ffffff !important;
+}
+
+.login-btn {
+    background-color: #4a3e2f;
+}
+
+.register-btn {
+    background-color: #736049;
+}
+
+/* Cart button styling */
+.cart-button {
+    display: inline-block;
+    background-color: #4a3e2f;
+    color: white !important;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin-left: 15px;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+}
+
+.cart-button:hover {
+    background-color: #5d4f3e;
+}
+
+/* Add to cart button styling */
+.add-cart {
+    display: inline-block !important;
+    background-color: #4a3e2f !important;
+    color: white !important;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    transition: background-color 0.3s ease;
+    text-align: center;
+   
+}
+
+.add-cart:hover {
+    background-color: #736049 !important;
+}
+
+/* Fix for order buttons */
+.order-btn {
+    display: inline-block;
+    background-color: #4a3e2f;
+    color: white !important;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.order-btn:hover {
+    background-color: #736049;
+}
